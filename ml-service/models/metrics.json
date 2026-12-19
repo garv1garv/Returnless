@@ -1,0 +1,206 @@
+{
+  "dataset": {
+    "total_orders": 50000,
+    "train_orders": 35000,
+    "val_orders": 7500,
+    "test_orders": 7500,
+    "train_rto_rate": 0.3325,
+    "test_rto_rate": 0.3321
+  },
+  "naive_baseline": {
+    "pr_auc": 0.3321,
+    "brier": 0.2218
+  },
+  "lightgbm_raw": {
+    "pr_auc": 0.4076,
+    "roc_auc": 0.5804,
+    "brier": 0.3129,
+    "ece": 0.2569
+  },
+  "lightgbm_calibrated": {
+    "pr_auc": 0.4127,
+    "roc_auc": 0.615,
+    "brier": 0.2121,
+    "ece": 0.0083
+  },
+  "shap_mean_abs": {
+    "customer_te": 3.84927,
+    "is_cod": 0.71116,
+    "is_first_time_buyer": 0.44325,
+    "pincode_te": 0.43199,
+    "cod_amount": 0.25352,
+    "bad_pincode": 0.17149,
+    "address_len": 0.09833,
+    "order_hour": 0.0541,
+    "is_late_night": 0.03199,
+    "is_short_address": 0.0
+  },
+  "profit_curve": {
+    "best_point": {
+      "threshold": 0.15,
+      "flagged_rate": 0.902,
+      "net_savings_per_1k": 11867.6
+    },
+    "curve": [
+      {
+        "threshold": 0.1,
+        "flagged_rate": 0.9904,
+        "net_savings_per_1k": 11639.87
+      },
+      {
+        "threshold": 0.15,
+        "flagged_rate": 0.902,
+        "net_savings_per_1k": 11867.6
+      },
+      {
+        "threshold": 0.2,
+        "flagged_rate": 0.902,
+        "net_savings_per_1k": 11867.6
+      },
+      {
+        "threshold": 0.25,
+        "flagged_rate": 0.8896,
+        "net_savings_per_1k": 11836.53
+      },
+      {
+        "threshold": 0.3,
+        "flagged_rate": 0.8855,
+        "net_savings_per_1k": 11791.47
+      },
+      {
+        "threshold": 0.35,
+        "flagged_rate": 0.3569,
+        "net_savings_per_1k": 6878.0
+      },
+      {
+        "threshold": 0.4,
+        "flagged_rate": 0.3209,
+        "net_savings_per_1k": 6297.07
+      },
+      {
+        "threshold": 0.45,
+        "flagged_rate": 0.0492,
+        "net_savings_per_1k": 1359.73
+      },
+      {
+        "threshold": 0.5,
+        "flagged_rate": 0.0283,
+        "net_savings_per_1k": 872.53
+      },
+      {
+        "threshold": 0.55,
+        "flagged_rate": 0.0213,
+        "net_savings_per_1k": 643.33
+      },
+      {
+        "threshold": 0.6,
+        "flagged_rate": 0.0015,
+        "net_savings_per_1k": 48.67
+      },
+      {
+        "threshold": 0.65,
+        "flagged_rate": 0.0015,
+        "net_savings_per_1k": 48.67
+      },
+      {
+        "threshold": 0.7,
+        "flagged_rate": 0.0015,
+        "net_savings_per_1k": 48.67
+      },
+      {
+        "threshold": 0.75,
+        "flagged_rate": 0.0013,
+        "net_savings_per_1k": 40.8
+      },
+      {
+        "threshold": 0.8,
+        "flagged_rate": 0.0012,
+        "net_savings_per_1k": 32.93
+      },
+      {
+        "threshold": 0.85,
+        "flagged_rate": 0.0012,
+        "net_savings_per_1k": 32.93
+      },
+      {
+        "threshold": 0.9,
+        "flagged_rate": 0.0012,
+        "net_savings_per_1k": 32.93
+      }
+    ]
+  },
+  "fairness_by_city": {
+    "Ahmedabad": {
+      "count": 616,
+      "actual_rto_rate": 0.2938,
+      "mean_pred_prob": 0.3359,
+      "fpr_at_0_5": 0.0322
+    },
+    "Bengaluru": {
+      "count": 613,
+      "actual_rto_rate": 0.2871,
+      "mean_pred_prob": 0.3279,
+      "fpr_at_0_5": 0.0069
+    },
+    "Chennai": {
+      "count": 632,
+      "actual_rto_rate": 0.2801,
+      "mean_pred_prob": 0.3252,
+      "fpr_at_0_5": 0.0132
+    },
+    "Delhi": {
+      "count": 658,
+      "actual_rto_rate": 0.3617,
+      "mean_pred_prob": 0.3331,
+      "fpr_at_0_5": 0.0119
+    },
+    "Hyderabad": {
+      "count": 583,
+      "actual_rto_rate": 0.319,
+      "mean_pred_prob": 0.3261,
+      "fpr_at_0_5": 0.0101
+    },
+    "Indore": {
+      "count": 684,
+      "actual_rto_rate": 0.3465,
+      "mean_pred_prob": 0.3346,
+      "fpr_at_0_5": 0.0089
+    },
+    "Jaipur": {
+      "count": 660,
+      "actual_rto_rate": 0.3939,
+      "mean_pred_prob": 0.344,
+      "fpr_at_0_5": 0.03
+    },
+    "Kolkata": {
+      "count": 632,
+      "actual_rto_rate": 0.3449,
+      "mean_pred_prob": 0.3414,
+      "fpr_at_0_5": 0.0338
+    },
+    "Lucknow": {
+      "count": 614,
+      "actual_rto_rate": 0.3909,
+      "mean_pred_prob": 0.339,
+      "fpr_at_0_5": 0.0241
+    },
+    "Mumbai": {
+      "count": 602,
+      "actual_rto_rate": 0.2525,
+      "mean_pred_prob": 0.3223,
+      "fpr_at_0_5": 0.0067
+    },
+    "Patna": {
+      "count": 590,
+      "actual_rto_rate": 0.4492,
+      "mean_pred_prob": 0.3528,
+      "fpr_at_0_5": 0.0308
+    },
+    "Pune": {
+      "count": 616,
+      "actual_rto_rate": 0.2614,
+      "mean_pred_prob": 0.3247,
+      "fpr_at_0_5": 0.0
+    }
+  }
+}
