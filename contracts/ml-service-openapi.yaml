@@ -1,0 +1,121 @@
+openapi: 3.1.0
+info:
+  title: Returnless ML Service API
+  version: 0.1.0
+  description: Internal contract-first API shared between backend and ml-service.
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+  /score:
+    post:
+      summary: Score an order for RTO risk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScoreRequest'
+      responses:
+        '200':
+          description: Risk score response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScoreResponse'
+  /address/analyze:
+    post:
+      summary: Parse, validate, and score deliverability of an Indian delivery address
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressAnalyzeRequest'
+      responses:
+        '200':
+          description: Address analysis response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddressAnalyzeResponse'
+  /intent:
+    post:
+      summary: Extract structured intent from a Hindi, Hinglish, or English customer message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntentRequest'
+      responses:
+        '200':
+          description: Structured intent response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntentResponse'
+components:
+  schemas:
+    ScoreRequest:
+      type: object
+      required: [order_id, store_id, cod_amount, is_cod, is_first_time_buyer, address_text]
+      properties:
+        order_id: { type: string }
+        store_id: { type: string }
+        cod_amount: { type: number }
+        is_cod: { type: boolean }
+        is_first_time_buyer: { type: boolean }
+        pincode: { type: string, nullable: true }
+        address_text: { type: string }
+        order_hour: { type: integer, minimum: 0, maximum: 23, nullable: true }
+    ScoreResponse:
+      type: object
+      required: [order_id, risk_probability, risk_band, recommended_action, reasons, model_version]
+      properties:
+        order_id: { type: string }
+        risk_probability: { type: number, minimum: 0, maximum: 1 }
+        risk_band: { type: string, enum: [green, amber, red] }
+        recommended_action: { type: string, enum: [ship, whatsapp_confirm, prepaid_nudge, ask_seller] }
+        reasons:
+          type: array
+          items: { type: string }
+        model_version: { type: string }
+    AddressAnalyzeRequest:
+      type: object
+      required: [raw_address]
+      properties:
+        raw_address: { type: string }
+        pincode: { type: string, nullable: true }
+    AddressAnalyzeResponse:
+      type: object
+      required: [parsed_fields, validation_flags, deliverability_score, llm_rescue_used, stage_resolved]
+      properties:
+        parsed_fields:
+          type: object
+          additionalProperties: { type: string, nullable: true }
+        validation_flags:
+          type: array
+          items: { type: string }
+        deliverability_score: { type: number, minimum: 0, maximum: 1 }
+        llm_rescue_used: { type: boolean }
+        stage_resolved: { type: string }
+    IntentRequest:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+        conversation_id: { type: string, nullable: true }
+    IntentResponse:
+      type: object
+      required: [intent, entities, confidence, language]
+      properties:
+        intent: { type: string }
+        entities:
+          type: object
+          additionalProperties: true
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        language: { type: string, enum: [hi, hinglish, en, unknown] }

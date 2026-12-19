@@ -1,0 +1,98 @@
+spring:
+  application:
+    name: returnless-backend
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/returnless}
+    username: ${POSTGRES_USER:returnless}
+    password: ${POSTGRES_PASSWORD:change_me_in_prod}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        acks: all
+        enable.idempotence: true
+    consumer:
+      group-id: returnless-order-events
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+returnless:
+  api-key: ${API_KEY:change_me_api_key}
+  secret-encryption-key: ${SECRET_ENCRYPTION_KEY:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+  webhook-timestamp-tolerance-seconds: ${WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS:300}
+  secrets:
+    shopify: ${SHOPIFY_WEBHOOK_SECRET:dev_shopify_secret}
+    courier: ${COURIER_WEBHOOK_SECRET:dev_courier_secret}
+    whatsapp: ${WHATSAPP_WEBHOOK_SECRET:dev_whatsapp_secret}
+    whatsapp-verify-token: ${WHATSAPP_VERIFY_TOKEN:dev_whatsapp_verify_token}
+    razorpay: ${RAZORPAY_WEBHOOK_SECRET:dev_razorpay_secret}
+  kafka:
+    events-topic: order-events
+    dlq-topic: order-events.dlq
+    max-retries: 3
+  outbox:
+    poll-ms: 500
+    batch-size: 50
+  external:
+    shopify-base-url: ${SHOPIFY_API_BASE_URL:http://localhost:8089}
+    courier-base-url: ${COURIER_API_BASE_URL:http://localhost:8089}
+    ml-service-url: ${ML_SERVICE_URL:http://localhost:8000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      courier:
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+      shopify:
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+  retry:
+    instances:
+      courier:
+        maxAttempts: 3
+        waitDuration: 100ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+        enableRandomizedWait: true
+        randomizedWaitFactor: 0.3
+      shopify:
+        maxAttempts: 3
+        waitDuration: 100ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+        enableRandomizedWait: true
+        randomizedWaitFactor: 0.3
+  ratelimiter:
+    instances:
+      courier:
+        limitForPeriod: 20
+        limitRefreshPeriod: 1s
+        timeoutDuration: 500ms

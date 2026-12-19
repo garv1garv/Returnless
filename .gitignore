@@ -1,0 +1,24 @@
+# Environment & secrets
+.env
+*.env.local
+*.pem
+*.key
+
+# Build outputs
+backend/target/
+frontend/node_modules/
+frontend/dist/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Generated data
+data-gen/out/
+ml-service/mlruns/
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

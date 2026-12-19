@@ -1,0 +1,48 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:returnless_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false
+  kafka:
+    listener:
+      auto-startup: false
+
+returnless:
+  api-key: test_api_key
+  secret-encryption-key: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+  webhook-timestamp-tolerance-seconds: 300
+  secrets:
+    shopify: test_shopify_secret
+    courier: test_courier_secret
+    whatsapp: test_whatsapp_secret
+    whatsapp-verify-token: test_verify_token
+    razorpay: test_razorpay_secret
+  kafka:
+    events-topic: order-events
+    dlq-topic: order-events.dlq
+    max-retries: 2
+  outbox:
+    poll-ms: 60000
+    batch-size: 50
+  external:
+    courier-base-url: http://localhost:18089
+    shopify-base-url: http://localhost:18089
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      courier:
+        slidingWindowSize: 4
+        minimumNumberOfCalls: 2
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+  retry:
+    instances:
+      courier:
+        maxAttempts: 3
+        waitDuration: 10ms
