@@ -1,0 +1,27 @@
+# LiteLLM Gateway Config (OpenAI-compatible)
+# Default: self-hosted Ollama. Switch api_base to vLLM (e.g. http://vllm:8000/v1) for high concurrency.
+model_list:
+  - model_name: small-fast
+    litellm_params:
+      model: ollama/qwen2.5:3b-instruct
+      api_base: os.environ/OLLAMA_BASE_URL
+  - model_name: large-escalate
+    litellm_params:
+      model: ollama/qwen2.5:7b-instruct
+      api_base: os.environ/OLLAMA_BASE_URL
+  - model_name: vllm-prod
+    litellm_params:
+      model: openai/Qwen/Qwen2.5-7B-Instruct
+      api_base: os.environ/VLLM_BASE_URL
+      api_key: os.environ/VLLM_API_KEY
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 2
+  timeout: 15
+  fallbacks:
+    - small-fast: ["large-escalate"]
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  telemetry: false

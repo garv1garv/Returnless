@@ -9,6 +9,8 @@ from pydantic import BaseModel, Field
 from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
 
 from app.holdout import is_holdout_order
+from app.address import analyze_address as run_address_pipeline
+from app.intent import extract_intent as run_intent_extractor
 
 app = FastAPI(title="Returnless ML Service", version="0.2.0")
 
@@ -155,26 +157,17 @@ def score(req: ScoreRequest) -> ScoreResponse:
 @app.post("/address/analyze", response_model=AddressAnalyzeResponse)
 def analyze_address(req: AddressAnalyzeRequest) -> AddressAnalyzeResponse:
     REQUEST_COUNTER.labels(endpoint="address_analyze").inc()
-    flags = []
-    if len(req.raw_address.strip()) < 20:
-        flags.append("too_short")
-    if not req.pincode or len(req.pincode) != 6 or not req.pincode.isdigit():
-        flags.append("invalid_pincode")
-    return AddressAnalyzeResponse(
-        parsed_fields={"raw": req.raw_address, "pincode": req.pincode},
-        validation_flags=flags,
-        deliverability_score=0.5 if flags else 0.85,
-        llm_rescue_used=False,
-        stage_resolved="phase2-stub",
-    )
+    result = run_address_pipeline(req.raw_address, req.pincode)
+    return AddressAnalyzeResponse(**result)
 
 
 @app.post("/intent", response_model=IntentResponse)
 def intent(req: IntentRequest) -> IntentResponse:
     REQUEST_COUNTER.labels(endpoint="intent").inc()
+    parsed = run_intent_extractor(req.message)
     return IntentResponse(
-        intent="unknown",
-        entities={},
-        confidence=0.0,
-        language="unknown",
+        intent=parsed.intent,
+        entities={**parsed.entities, "date": parsed.date, "new_address": parsed.new_address},
+        confidence=parsed.confidence,
+        language=parsed.language,
     )
