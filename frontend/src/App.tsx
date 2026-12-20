@@ -223,6 +223,60 @@ export default function App() {
     }
   };
 
+  if (!jwtToken) {
+    return (
+      <div className="container" style={{ display: "grid", placeItems: "center", minHeight: "100vh" }}>
+        <div className="card" style={{ maxWidth: 420, width: "100%", padding: 28 }}>
+          <div className="brand" style={{ marginBottom: 18 }}>
+            <div className="logo" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 2L4 5.5v6.5c0 5.2 3.4 9.8 8 11 4.6-1.2 8-5.8 8-11V5.5L12 2z" />
+                <path d="M9 12.2l2.1 2.1 4.2-4.3" />
+              </svg>
+            </div>
+            <div>
+              <h1 style={{ margin: 0, fontSize: 19 }}>Returnless</h1>
+              <p className="subtitle">{authMode === "login" ? "Sign in to your seller or admin account" : "Create your seller or admin account"}</p>
+            </div>
+          </div>
+
+          <div className="field">
+            <label>Email</label>
+            <input type="text" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} placeholder="seller@brand.in" />
+          </div>
+          <div className="field">
+            <label>Password</label>
+            <input type="password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} placeholder="Min 6 characters" />
+          </div>
+          {authMode === "register" && (
+            <>
+              <div className="field">
+                <label>Account Role</label>
+                <select value={authRole} onChange={(e) => setAuthRole(e.target.value as "SELLER" | "ADMIN")}>
+                  <option value="SELLER">Seller (Store Owner)</option>
+                  <option value="ADMIN">Server Head (Platform Admin)</option>
+                </select>
+              </div>
+              <div className="field">
+                <label>Shopify Domain</label>
+                <input type="text" value={shopDomain} onChange={(e) => setShopDomain(e.target.value)} />
+              </div>
+            </>
+          )}
+          <button className="btn btn-primary" onClick={handleAuth}>
+            {authMode === "login" ? "Sign In" : "Create Account"}
+          </button>
+          <div style={{ marginTop: 12, textAlign: "center" }}>
+            <button className="btn btn-ghost" onClick={() => setAuthMode(authMode === "login" ? "register" : "login")}>
+              {authMode === "login" ? "Need an account? Register" : "Already have an account? Sign In"}
+            </button>
+          </div>
+        </div>
+        {toast && <div className="toast">{toast}</div>}
+      </div>
+    );
+  }
+
   return (
     <div className="container">
       <header className="header">
