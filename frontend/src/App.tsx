@@ -271,10 +271,18 @@ export default function App() {
                 </div>
               </div>
 
-              <div style={{ display: "grid", gap: 10, fontSize: 13, color: "var(--text)" }}>
+              <div style={{ display: "grid", gap: 10, fontSize: 13, color: "var(--text)", marginBottom: 20 }}>
                 <div><strong>1. Pre-Ship Risk Scoring:</strong> Calibrated LightGBM + plain-English SHAP reasons.</div>
                 <div><strong>2. Automated NDR Recovery:</strong> Deterministic WhatsApp agent with strict discount caps.</div>
                 <div><strong>3. Honest Holdout Measurement:</strong> 10% control group proves real incremental ROI.</div>
+              </div>
+
+              <div className="card" style={{ padding: 10, overflow: "hidden" }}>
+                <img
+                  src="/hero-returnless.jpg"
+                  alt="Returnless AI COD protection and WhatsApp NDR recovery"
+                  style={{ width: "100%", borderRadius: 8, display: "block", objectFit: "cover", maxHeight: 210 }}
+                />
               </div>
             </div>
 
