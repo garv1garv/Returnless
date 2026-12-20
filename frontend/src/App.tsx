@@ -59,8 +59,8 @@ export default function App() {
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
-  const [sellerEmail, setSellerEmail] = useState<string | null>(null);
-  const [jwtToken, setJwtToken] = useState<string | null>(null);
+  const [sellerEmail, setSellerEmail] = useState<string | null>(() => localStorage.getItem("rl_email"));
+  const [jwtToken, setJwtToken] = useState<string | null>(() => localStorage.getItem("rl_token"));
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -159,7 +159,12 @@ export default function App() {
       if (resp.ok && data.token) {
         setJwtToken(data.token);
         setSellerEmail(data.email);
-        if (data.store_id) setStoreId(data.store_id);
+        localStorage.setItem("rl_token", data.token);
+        localStorage.setItem("rl_email", data.email);
+        if (data.store_id) {
+          setStoreId(data.store_id);
+          localStorage.setItem("rl_store_id", data.store_id);
+        }
         setAuthModal(false);
         showToast(`Signed in as ${data.email}`);
       } else {
@@ -234,7 +239,17 @@ export default function App() {
             <span>{killSwitch ? "Automation Paused (Kill Switch)" : "All 7 Docker Services Live"}</span>
           </div>
           {sellerEmail ? (
-            <button className="btn btn-ghost" onClick={() => { setSellerEmail(null); setJwtToken(null); showToast("Signed out"); }}>
+            <button
+              className="btn btn-ghost"
+              onClick={() => {
+                setSellerEmail(null);
+                setJwtToken(null);
+                localStorage.removeItem("rl_token");
+                localStorage.removeItem("rl_email");
+                localStorage.removeItem("rl_store_id");
+                showToast("Signed out");
+              }}
+            >
               {sellerEmail} • Sign Out
             </button>
           ) : (
