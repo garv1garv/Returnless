@@ -60,6 +60,8 @@ export default function App() {
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
   const [sellerEmail, setSellerEmail] = useState<string | null>(() => localStorage.getItem("rl_email"));
+  const [sellerRole, setSellerRole] = useState<string>(() => localStorage.getItem("rl_role") || "SELLER");
+  const [authRole, setAuthRole] = useState<"SELLER" | "ADMIN">("SELLER");
   const [jwtToken, setJwtToken] = useState<string | null>(() => localStorage.getItem("rl_token"));
 
   const showToast = (msg: string) => {
@@ -153,14 +155,17 @@ export default function App() {
       const resp = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: authEmail, password: authPassword, shop_domain: shopDomain }),
+        body: JSON.stringify({ email: authEmail, password: authPassword, shop_domain: shopDomain, role: authRole }),
       });
       const data = await resp.json();
       if (resp.ok && data.token) {
         setJwtToken(data.token);
         setSellerEmail(data.email);
+        const role = data.role || authRole;
+        setSellerRole(role);
         localStorage.setItem("rl_token", data.token);
         localStorage.setItem("rl_email", data.email);
+        localStorage.setItem("rl_role", role);
         if (data.store_id) {
           setStoreId(data.store_id);
           localStorage.setItem("rl_store_id", data.store_id);
@@ -246,11 +251,12 @@ export default function App() {
                 setJwtToken(null);
                 localStorage.removeItem("rl_token");
                 localStorage.removeItem("rl_email");
+                localStorage.removeItem("rl_role");
                 localStorage.removeItem("rl_store_id");
                 showToast("Signed out");
               }}
             >
-              {sellerEmail} • Sign Out
+              {sellerEmail} ({sellerRole}) • Sign Out
             </button>
           ) : (
             <button className="btn btn-approve" onClick={() => setAuthModal(true)}>Seller Sign In</button>
@@ -555,10 +561,19 @@ export default function App() {
               <input type="password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} placeholder="Min 6 characters" />
             </div>
             {authMode === "register" && (
-              <div className="field">
-                <label>Shopify Domain</label>
-                <input type="text" value={shopDomain} onChange={(e) => setShopDomain(e.target.value)} />
-              </div>
+              <>
+                <div className="field">
+                  <label>Account Role</label>
+                  <select value={authRole} onChange={(e) => setAuthRole(e.target.value as "SELLER" | "ADMIN")}>
+                    <option value="SELLER">Seller (Store Owner)</option>
+                    <option value="ADMIN">Server Head (Platform Admin)</option>
+                  </select>
+                </div>
+                <div className="field">
+                  <label>Shopify Domain</label>
+                  <input type="text" value={shopDomain} onChange={(e) => setShopDomain(e.target.value)} />
+                </div>
+              </>
             )}
             <button className="btn btn-primary" onClick={handleAuth}>
               {authMode === "login" ? "Sign In" : "Create Account"}
