@@ -235,14 +235,8 @@ export default function App() {
         <div className="container" style={{ paddingTop: 28, paddingBottom: 48 }}>
           <header className="header" style={{ marginBottom: 40 }}>
             <div className="brand">
-              <div className="logo" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 2L4 5.5v6.5c0 5.2 3.4 9.8 8 11 4.6-1.2 8-5.8 8-11V5.5L12 2z" />
-                  <path d="M9 12.2l2.1 2.1 4.2-4.3" />
-                </svg>
-              </div>
               <div>
-                <h1 style={{ margin: 0, fontSize: 19 }}>Returnless</h1>
+                <h1 style={{ margin: 0, fontSize: 21, fontWeight: 700, letterSpacing: "-0.03em" }}>Returnless</h1>
                 <p className="subtitle">AI RTO Decision Engine for Indian COD E-Commerce</p>
               </div>
             </div>
@@ -346,15 +340,9 @@ export default function App() {
     <div className="container">
       <header className="header">
         <div className="brand">
-          <div className="logo" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2L4 5.5v6.5c0 5.2 3.4 9.8 8 11 4.6-1.2 8-5.8 8-11V5.5L12 2z" />
-              <path d="M9 12.2l2.1 2.1 4.2-4.3" />
-            </svg>
-          </div>
           <div>
-            <h1>Returnless</h1>
-            <p className="subtitle">Self-hosted RTO risk engine & WhatsApp NDR control tower</p>
+            <h1 style={{ margin: 0, fontSize: 21, fontWeight: 700, letterSpacing: "-0.03em" }}>Returnless</h1>
+            <p className="subtitle">Self-hosted RTO risk engine &amp; WhatsApp NDR control tower</p>
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

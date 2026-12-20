@@ -357,10 +357,16 @@ tbody tr:hover td {
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.14s ease, box-shadow 0.14s ease;
 }
 
 .btn:hover {
-  opacity: 0.9;
+  opacity: 0.94;
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
 }
 
 .btn-approve {
