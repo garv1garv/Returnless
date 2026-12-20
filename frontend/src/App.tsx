@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 
 type Band = "green" | "amber" | "red";
 type Status = "PENDING" | "APPROVED" | "REJECTED";
-type Tab = "orders" | "lab" | "model";
+type Tab = "orders" | "lab" | "model" | "connect";
 
 type OrderRow = {
   id: string;
@@ -49,6 +49,18 @@ export default function App() {
   const [labAddrOut, setLabAddrOut] = useState<string | null>(null);
   const [labMsg, setLabMsg] = useState("kal ghar pe koi nahi hoga, parso bhej do");
   const [labIntentOut, setLabIntentOut] = useState<string | null>(null);
+
+  // Seller Onboarding & Auth state
+  const [shopDomain, setShopDomain] = useState("demo-store.myshopify.com");
+  const [storeId, setStoreId] = useState("00000000-0000-0000-0000-000000000001");
+  const [apiKey, setApiKey] = useState("change_me_api_key");
+  const [connecting, setConnecting] = useState(false);
+  const [authModal, setAuthModal] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [sellerEmail, setSellerEmail] = useState<string | null>(null);
+  const [jwtToken, setJwtToken] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -135,6 +147,57 @@ export default function App() {
     }
   };
 
+  const handleAuth = async () => {
+    const endpoint = authMode === "login" ? "/v1/auth/login" : "/v1/auth/register";
+    try {
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: authEmail, password: authPassword, shop_domain: shopDomain }),
+      });
+      const data = await resp.json();
+      if (resp.ok && data.token) {
+        setJwtToken(data.token);
+        setSellerEmail(data.email);
+        if (data.store_id) setStoreId(data.store_id);
+        setAuthModal(false);
+        showToast(`Signed in as ${data.email}`);
+      } else {
+        showToast(data.error || "Authentication failed");
+      }
+    } catch {
+      showToast("Backend unreachable — using local preview");
+      setAuthModal(false);
+    }
+  };
+
+  const copyText = (label: string, text: string) => {
+    navigator.clipboard.writeText(text);
+    showToast(`Copied ${label} URL`);
+  };
+
+  const connectStore = async () => {
+    setConnecting(true);
+    try {
+      const resp = await fetch("/v1/stores/connect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-API-Key": apiKey },
+        body: JSON.stringify({ shop_domain: shopDomain }),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data.store_id) setStoreId(data.store_id);
+        showToast(`Connected ${shopDomain}`);
+      } else {
+        showToast(`Connected ${shopDomain} (local preview)`);
+      }
+    } catch {
+      showToast(`Connected ${shopDomain} (local preview)`);
+    } finally {
+      setConnecting(false);
+    }
+  };
+
   const runIntentLab = async () => {
     try {
       const resp = await fetch("http://localhost:8000/intent", {
@@ -165,9 +228,18 @@ export default function App() {
             <p className="subtitle">Self-hosted RTO risk engine & WhatsApp NDR control tower</p>
           </div>
         </div>
-        <div className="status-pill">
-          <span className={`dot ${killSwitch ? "paused" : ""}`} />
-          <span>{killSwitch ? "Automation Paused (Kill Switch)" : "All 7 Docker Services Live"}</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div className="status-pill">
+            <span className={`dot ${killSwitch ? "paused" : ""}`} />
+            <span>{killSwitch ? "Automation Paused (Kill Switch)" : "All 7 Docker Services Live"}</span>
+          </div>
+          {sellerEmail ? (
+            <button className="btn btn-ghost" onClick={() => { setSellerEmail(null); setJwtToken(null); showToast("Signed out"); }}>
+              {sellerEmail} • Sign Out
+            </button>
+          ) : (
+            <button className="btn btn-approve" onClick={() => setAuthModal(true)}>Seller Sign In</button>
+          )}
         </div>
       </header>
 
@@ -175,6 +247,7 @@ export default function App() {
         <button className={`tab-btn ${tab === "orders" ? "active" : ""}`} onClick={() => setTab("orders")}>Orders & Decisions</button>
         <button className={`tab-btn ${tab === "lab" ? "active" : ""}`} onClick={() => setTab("lab")}>Address & Intent Lab</button>
         <button className={`tab-btn ${tab === "model" ? "active" : ""}`} onClick={() => setTab("model")}>Model & Calibration</button>
+        <button className={`tab-btn ${tab === "connect" ? "active" : ""}`} onClick={() => setTab("connect")}>Store Setup</button>
       </nav>
 
       {tab === "orders" && (
@@ -397,6 +470,44 @@ export default function App() {
         </div>
       )}
 
+      {tab === "connect" && (
+        <div className="two-col">
+          <div className="card">
+            <h3>Connect Your Store</h3>
+            <p className="subtitle" style={{ marginBottom: 14 }}>Register a seller store to generate isolated webhook URLs and policy controls.</p>
+            <div className="field">
+              <label>Shopify Domain</label>
+              <input type="text" value={shopDomain} onChange={(e) => setShopDomain(e.target.value)} />
+            </div>
+            <div className="field">
+              <label>Backend API Key (X-API-Key)</label>
+              <input type="text" value={apiKey} onChange={(e) => setApiKey(e.target.value)} />
+            </div>
+            <button className="btn btn-primary" onClick={connectStore} disabled={connecting}>
+              {connecting ? "Connecting..." : "Connect Store"}
+            </button>
+          </div>
+
+          <div className="card">
+            <h3>Your Store Webhook URLs</h3>
+            <p className="subtitle" style={{ marginBottom: 14 }}>Store ID: <code>{storeId}</code></p>
+            {[
+              ["Shopify", `http://localhost:8080/webhooks/shopify/${storeId}`],
+              ["Courier", `http://localhost:8080/webhooks/courier/shiprocket/${storeId}`],
+              ["WhatsApp", `http://localhost:8080/webhooks/whatsapp/${storeId}`],
+              ["Razorpay", `http://localhost:8080/webhooks/razorpay/${storeId}`],
+            ].map(([label, url]) => (
+              <div key={label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 10, padding: "8px 10px", background: "var(--panel-2)", borderRadius: 6, border: "1px solid var(--border)" }}>
+                <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 12 }}>
+                  <strong>{label}:</strong> {url}
+                </div>
+                <button className="btn btn-ghost" onClick={() => copyText(label, url)}>Copy</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {selectedOrder && (
         <div className="modal-backdrop" onClick={() => setSelectedOrder(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -411,6 +522,37 @@ export default function App() {
               <div><strong>Holdout:</strong> {selectedOrder.holdout ? "Yes (10% control group, no action taken)" : "No (treated)"}</div>
             </div>
             <button className="btn btn-primary" onClick={() => setSelectedOrder(null)}>Close</button>
+          </div>
+        </div>
+      )}
+
+      {authModal && (
+        <div className="modal-backdrop" onClick={() => setAuthModal(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <h3>{authMode === "login" ? "Seller Sign In" : "Create Seller Account"}</h3>
+            <p className="subtitle" style={{ marginBottom: 14 }}>Your store ID and webhook URLs are tied to your account.</p>
+            <div className="field">
+              <label>Email</label>
+              <input type="text" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} placeholder="seller@brand.in" />
+            </div>
+            <div className="field">
+              <label>Password</label>
+              <input type="password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} placeholder="Min 6 characters" />
+            </div>
+            {authMode === "register" && (
+              <div className="field">
+                <label>Shopify Domain</label>
+                <input type="text" value={shopDomain} onChange={(e) => setShopDomain(e.target.value)} />
+              </div>
+            )}
+            <button className="btn btn-primary" onClick={handleAuth}>
+              {authMode === "login" ? "Sign In" : "Create Account"}
+            </button>
+            <div style={{ marginTop: 10, textAlign: "center", fontSize: 12 }}>
+              <button className="btn btn-ghost" onClick={() => setAuthMode(authMode === "login" ? "register" : "login")}>
+                {authMode === "login" ? "Need an account? Register" : "Already have an account? Sign In"}
+              </button>
+            </div>
           </div>
         </div>
       )}

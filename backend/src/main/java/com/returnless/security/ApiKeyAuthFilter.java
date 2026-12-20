@@ -13,12 +13,15 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.List;
+import java.util.Map;
 
 public class ApiKeyAuthFilter extends OncePerRequestFilter {
     private final String expectedApiKey;
+    private final JwtService jwtService;
 
-    public ApiKeyAuthFilter(String expectedApiKey) {
+    public ApiKeyAuthFilter(String expectedApiKey, JwtService jwtService) {
         this.expectedApiKey = expectedApiKey;
+        this.jwtService = jwtService;
     }
 
     @Override
@@ -33,6 +36,19 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
                 List.of(new SimpleGrantedAuthority("ROLE_USER"))
             );
             SecurityContextHolder.getContext().setAuthentication(auth);
+        } else {
+            String authHeader = request.getHeader("Authorization");
+            if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                Map<String, Object> claims = jwtService.verifyAndDecode(authHeader.substring(7));
+                if (claims != null) {
+                    var auth = new UsernamePasswordAuthenticationToken(
+                        claims.get("sub"),
+                        claims.get("store_id"),
+                        List.of(new SimpleGrantedAuthority("ROLE_SELLER"))
+                    );
+                    SecurityContextHolder.getContext().setAuthentication(auth);
+                }
+            }
         }
         filterChain.doFilter(request, response);
     }
