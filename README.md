@@ -176,3 +176,32 @@ python data-gen/replayer.py --orders data-gen/out/orders.csv --limit 20
 - [ADR-003: Self-Hosted LLM Routing and Ollama vs vLLM](docs/adr/003-llm-routing-and-ollama-vs-vllm.md)
 - [Postmortem-001: Raw LightGBM Miscalibration](docs/postmortem-001.md)
 - [Production Deployment & DPDP Guide](docs/deployment.md)
+
+---
+
+## API Reference
+
+| Service | Method & Path | Purpose |
+|---|---|---|
+| **Webhooks** | `POST /webhooks/shopify/{storeId}` | Shopify order events (HMAC-SHA256 + replay check) |
+| **Webhooks** | `POST /webhooks/courier/{vendor}/{storeId}` | Courier status & NDR events |
+| **Webhooks** | `GET\|POST /webhooks/whatsapp/{storeId}` | WhatsApp Cloud API verification & replies |
+| **Webhooks** | `POST /webhooks/razorpay/{storeId}` | Payment link paid / failed events |
+| **Auth** | `POST /v1/auth/register` | Register Seller (`SELLER`) or Server Head (`ADMIN`) |
+| **Auth** | `POST /v1/auth/login` | Sign in and receive signed JWT |
+| **Public API** | `POST /v1/stores/connect` | Connect store & encrypt tokens at rest |
+| **Public API** | `GET /v1/orders` | List orders with risk band, reasons, holdout status |
+| **Public API** | `POST /v1/actions/{id}/approve\|reject` | Approve or reject recommended action |
+| **Public API** | `GET /v1/reports/weekly` | Weekly treated vs holdout RTO summary |
+| **Public API** | `PUT /v1/stores/{id}/policy` | Update Trust Dial, Kill Switch, discount & message caps |
+| **ML Service** | `POST /score` | Calibrated RTO risk probability + SHAP reasons |
+| **ML Service** | `POST /address/analyze` | Indian address parsing, validation & deliverability score |
+| **ML Service** | `POST /intent` | Hindi/Hinglish/English structured intent extraction |
+
+---
+
+## Security & Privacy
+- **Zero External LLM Calls**: Self-hosted Ollama (dev) / vLLM (GPU prod) behind LiteLLM.
+- **PII Redaction**: Phone numbers, emails, and pincodes are stripped before LLM logging.
+- **Encrypted Secrets**: Per-store Shopify tokens and webhook secrets encrypted with AES-256-GCM.
+- **Hardened Endpoints**: Constant-time HMAC verification, `<= 256 KB` webhook payload cap, BCrypt password hashing, signed JWTs, and strict security headers (`nosniff`, `DENY`, `CSP`).
