@@ -27,7 +27,7 @@ public class WebhookIngestionService {
 
     public record IngestResult(boolean accepted, boolean duplicate, UUID eventId) {}
 
-    @Transactional
+    @Transactional(noRollbackFor = DataIntegrityViolationException.class)
     public IngestResult ingest(UUID storeId,
                                String source,
                                String topic,

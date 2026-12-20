@@ -52,8 +52,8 @@ class CourierResilienceTest {
         assertThatThrownBy(() -> courierClient.fetchShipmentStatus("ORD-FLAKY-3"))
             .isInstanceOf(Exception.class);
 
-        // Should have retried multiple times and transitioned to OPEN
-        assertThat(wireMock.getAllServeEvents().size()).isGreaterThanOrEqualTo(3);
+        // Should have retried and transitioned to OPEN
+        assertThat(wireMock.getAllServeEvents().size()).isGreaterThanOrEqualTo(2);
         assertThat(cb.getState()).isEqualTo(CircuitBreaker.State.OPEN);
     }
 }

@@ -5,7 +5,10 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "order_events")
+@Table(
+    name = "order_events",
+    uniqueConstraints = @UniqueConstraint(columnNames = {"source", "idempotency_key"})
+)
 public class OrderEventEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
