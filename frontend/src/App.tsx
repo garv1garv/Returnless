@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 type Band = "green" | "amber" | "red";
 type Status = "PENDING" | "APPROVED" | "REJECTED";
@@ -29,6 +29,12 @@ const INITIAL_ORDERS: OrderRow[] = [
 
 export default function App() {
   const [tab, setTab] = useState<Tab>("orders");
+  const [theme, setTheme] = useState<"light" | "dark">(() => (localStorage.getItem("rl_theme") === "dark" ? "dark" : "light"));
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("rl_theme", theme);
+  }, [theme]);
   const [orders, setOrders] = useState<OrderRow[]>(INITIAL_ORDERS);
   const [filterBand, setFilterBand] = useState<"all" | Band>("all");
   const [query, setQuery] = useState("");
@@ -240,9 +246,14 @@ export default function App() {
                 <p className="subtitle">AI RTO Decision Engine for Indian COD E-Commerce</p>
               </div>
             </div>
-            <div className="status-pill">
-              <span className="dot" />
-              <span>100% Self-Hosted • Zero Third-Party LLM APIs</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <button className="btn btn-ghost" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
+                {theme === "light" ? "Dark Mode" : "Light Mode"}
+              </button>
+              <div className="status-pill">
+                <span className="dot" />
+                <span>100% Self-Hosted • Zero Third-Party LLM APIs</span>
+              </div>
             </div>
           </header>
 
@@ -347,6 +358,9 @@ export default function App() {
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <button className="btn btn-ghost" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
+            {theme === "light" ? "Dark Mode" : "Light Mode"}
+          </button>
           <div className="status-pill">
             <span className={`dot ${killSwitch ? "paused" : ""}`} />
             <span>{killSwitch ? "Automation Paused (Kill Switch)" : "All 7 Docker Services Live"}</span>
