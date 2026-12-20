@@ -23,13 +23,14 @@ public class JwtService {
         this.secretBytes = Base64.getDecoder().decode(base64Key);
     }
 
-    public String issueToken(String email, UUID storeId) {
+    public String issueToken(String email, UUID storeId, String role) {
         try {
             String header = b64Url("{\"alg\":\"HS256\",\"typ\":\"JWT\"}".getBytes(StandardCharsets.UTF_8));
             long exp = Instant.now().plusSeconds(86400).getEpochSecond();
             String payloadJson = objectMapper.writeValueAsString(Map.of(
                 "sub", email,
                 "store_id", storeId.toString(),
+                "role", role != null ? role : "SELLER",
                 "exp", exp
             ));
             String payload = b64Url(payloadJson.getBytes(StandardCharsets.UTF_8));

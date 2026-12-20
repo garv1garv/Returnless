@@ -50,16 +50,19 @@ public class AuthController {
             return storeRepository.save(s);
         });
 
+        String role = "ADMIN".equalsIgnoreCase(body.getOrDefault("role", "SELLER")) ? "ADMIN" : "SELLER";
         UserEntity user = new UserEntity();
         user.setEmail(email);
         user.setPasswordHash(passwordEncoder.encode(password));
         user.setStoreId(store.getId());
+        user.setRole(role);
         userRepository.save(user);
 
-        String token = jwtService.issueToken(email, store.getId());
+        String token = jwtService.issueToken(email, store.getId(), role);
         return ResponseEntity.ok(Map.of(
             "token", token,
             "email", email,
+            "role", role,
             "store_id", store.getId(),
             "shop_domain", store.getShopDomain()
         ));
@@ -76,10 +79,11 @@ public class AuthController {
         }
 
         UserEntity user = userOpt.get();
-        String token = jwtService.issueToken(user.getEmail(), user.getStoreId());
+        String token = jwtService.issueToken(user.getEmail(), user.getStoreId(), user.getRole());
         return ResponseEntity.ok(Map.of(
             "token", token,
             "email", user.getEmail(),
+            "role", user.getRole(),
             "store_id", user.getStoreId()
         ));
     }

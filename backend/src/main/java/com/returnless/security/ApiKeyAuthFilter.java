@@ -41,10 +41,11 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
             if (authHeader != null && authHeader.startsWith("Bearer ")) {
                 Map<String, Object> claims = jwtService.verifyAndDecode(authHeader.substring(7));
                 if (claims != null) {
+                    String role = String.valueOf(claims.getOrDefault("role", "SELLER"));
                     var auth = new UsernamePasswordAuthenticationToken(
                         claims.get("sub"),
                         claims.get("store_id"),
-                        List.of(new SimpleGrantedAuthority("ROLE_SELLER"))
+                        List.of(new SimpleGrantedAuthority("ROLE_" + role))
                     );
                     SecurityContextHolder.getContext().setAuthentication(auth);
                 }

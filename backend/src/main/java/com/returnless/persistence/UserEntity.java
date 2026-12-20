@@ -20,6 +20,9 @@ public class UserEntity {
     @Column(name = "store_id", nullable = false)
     private UUID storeId;
 
+    @Column(nullable = false)
+    private String role = "SELLER";
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -30,5 +33,7 @@ public class UserEntity {
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public UUID getStoreId() { return storeId; }
     public void setStoreId(UUID storeId) { this.storeId = storeId; }
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
     public Instant getCreatedAt() { return createdAt; }
 }
