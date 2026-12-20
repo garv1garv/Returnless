@@ -116,5 +116,30 @@ services:
     depends_on:
       - prometheus
 
+  ollama:
+    image: ollama/ollama:latest
+    container_name: returnless-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    container_name: returnless-litellm
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      VLLM_BASE_URL: ${VLLM_BASE_URL:-http://vllm:8000}
+      VLLM_API_KEY: ${VLLM_API_KEY:-not-needed}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-returnless-local}
+    volumes:
+      - ../llm-gateway/litellm_config.yaml:/app/config.yaml:ro
+    ports:
+      - "4000:4000"
+    depends_on:
+      - ollama
+
 volumes:
   postgres_data:
+  ollama_data:

@@ -17,6 +17,8 @@ import java.util.UUID;
 @RequestMapping("/webhooks")
 public class WebhookController {
 
+    private static final int MAX_WEBHOOK_BYTES = 256 * 1024;
+
     private final WebhookIngestionService ingestionService;
     private final String shopifySecret;
     private final String courierSecret;
@@ -50,6 +52,9 @@ public class WebhookController {
             @RequestHeader(value = "X-Webhook-Timestamp", required = false) String timestampHeader,
             @RequestBody byte[] rawBody) {
 
+        if (rawBody.length > MAX_WEBHOOK_BYTES) {
+            return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(Map.of("error", "payload_too_large"));
+        }
         if (!HmacVerifier.verifyBase64(rawBody, shopifySecret, hmac)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "invalid_signature"));
         }

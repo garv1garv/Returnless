@@ -3,7 +3,8 @@ from pathlib import Path
 from typing import Any, Literal, Optional
 
 import pandas as pd
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
@@ -13,6 +14,22 @@ from app.address import analyze_address as run_address_pipeline
 from app.intent import extract_intent as run_intent_extractor
 
 app = FastAPI(title="Returnless ML Service", version="0.2.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type"],
+)
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
 
 REQUEST_COUNTER = Counter("ml_service_requests_total", "Total ML service requests", ["endpoint"])
 
@@ -24,13 +41,13 @@ if MODEL_BUNDLE_PATH.exists():
 
 
 class ScoreRequest(BaseModel):
-    order_id: str
-    store_id: str
-    cod_amount: float
+    order_id: str = Field(min_length=1, max_length=128)
+    store_id: str = Field(min_length=1, max_length=128)
+    cod_amount: float = Field(ge=0.0, le=1_000_000.0)
     is_cod: bool
     is_first_time_buyer: bool
-    pincode: Optional[str] = None
-    address_text: str
+    pincode: Optional[str] = Field(default=None, max_length=16)
+    address_text: str = Field(max_length=500)
     order_hour: Optional[int] = Field(default=None, ge=0, le=23)
 
 
@@ -45,8 +62,8 @@ class ScoreResponse(BaseModel):
 
 
 class AddressAnalyzeRequest(BaseModel):
-    raw_address: str
-    pincode: Optional[str] = None
+    raw_address: str = Field(min_length=1, max_length=500)
+    pincode: Optional[str] = Field(default=None, max_length=16)
 
 
 class AddressAnalyzeResponse(BaseModel):
@@ -58,8 +75,8 @@ class AddressAnalyzeResponse(BaseModel):
 
 
 class IntentRequest(BaseModel):
-    message: str
-    conversation_id: Optional[str] = None
+    message: str = Field(min_length=1, max_length=1000)
+    conversation_id: Optional[str] = Field(default=None, max_length=128)
 
 
 class IntentResponse(BaseModel):
