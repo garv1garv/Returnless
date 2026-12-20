@@ -225,51 +225,97 @@ export default function App() {
 
   if (!jwtToken) {
     return (
-      <div className="container" style={{ display: "grid", placeItems: "center", minHeight: "100vh" }}>
-        <div className="card" style={{ maxWidth: 420, width: "100%", padding: 28 }}>
-          <div className="brand" style={{ marginBottom: 18 }}>
-            <div className="logo" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2L4 5.5v6.5c0 5.2 3.4 9.8 8 11 4.6-1.2 8-5.8 8-11V5.5L12 2z" />
-                <path d="M9 12.2l2.1 2.1 4.2-4.3" />
-              </svg>
+      <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
+        <div className="container" style={{ paddingTop: 28, paddingBottom: 48 }}>
+          <header className="header" style={{ marginBottom: 40 }}>
+            <div className="brand">
+              <div className="logo" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2L4 5.5v6.5c0 5.2 3.4 9.8 8 11 4.6-1.2 8-5.8 8-11V5.5L12 2z" />
+                  <path d="M9 12.2l2.1 2.1 4.2-4.3" />
+                </svg>
+              </div>
+              <div>
+                <h1 style={{ margin: 0, fontSize: 19 }}>Returnless</h1>
+                <p className="subtitle">AI RTO Decision Engine for Indian COD E-Commerce</p>
+              </div>
             </div>
-            <div>
-              <h1 style={{ margin: 0, fontSize: 19 }}>Returnless</h1>
-              <p className="subtitle">{authMode === "login" ? "Sign in to your seller or admin account" : "Create your seller or admin account"}</p>
+            <div className="status-pill">
+              <span className="dot" />
+              <span>100% Self-Hosted • Zero Third-Party LLM APIs</span>
             </div>
-          </div>
+          </header>
 
-          <div className="field">
-            <label>Email</label>
-            <input type="text" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} placeholder="seller@brand.in" />
-          </div>
-          <div className="field">
-            <label>Password</label>
-            <input type="password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} placeholder="Min 6 characters" />
-          </div>
-          {authMode === "register" && (
-            <>
+          <div className="two-col" style={{ alignItems: "center", gap: 36 }}>
+            <div>
+              <span className="holdout-tag" style={{ display: "inline-block", marginBottom: 12 }}>Built for Shopify, Shiprocket &amp; WhatsApp</span>
+              <h2 style={{ fontSize: 34, lineHeight: 1.15, letterSpacing: "-0.03em", margin: "0 0 14px" }}>
+                Stop paying shipping twice on COD orders.
+              </h2>
+              <p style={{ fontSize: 15, lineHeight: 1.6, color: "var(--muted)", margin: "0 0 24px" }}>
+                Returnless scores every Cash-on-Delivery order before dispatch, fixes incomplete Indian addresses, and resolves failed deliveries on WhatsApp in Hindi, Hinglish, or English.
+              </p>
+
+              <div className="kpi-grid" style={{ gridTemplateColumns: "repeat(3, 1fr)", marginBottom: 24 }}>
+                <div className="card" style={{ padding: 14 }}>
+                  <div className="kpi-label">Model PR-AUC</div>
+                  <div className="kpi-value" style={{ fontSize: 20 }}>0.4127</div>
+                </div>
+                <div className="card" style={{ padding: 14 }}>
+                  <div className="kpi-label">Calibration ECE</div>
+                  <div className="kpi-value" style={{ fontSize: 20 }}>0.0083</div>
+                </div>
+                <div className="card" style={{ padding: 14 }}>
+                  <div className="kpi-label">Est. Savings</div>
+                  <div className="kpi-value" style={{ fontSize: 20 }}>₹11.8k</div>
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gap: 10, fontSize: 13, color: "var(--text)" }}>
+                <div><strong>1. Pre-Ship Risk Scoring:</strong> Calibrated LightGBM + plain-English SHAP reasons.</div>
+                <div><strong>2. Automated NDR Recovery:</strong> Deterministic WhatsApp agent with strict discount caps.</div>
+                <div><strong>3. Honest Holdout Measurement:</strong> 10% control group proves real incremental ROI.</div>
+              </div>
+            </div>
+
+            <div className="card" style={{ padding: 26, maxWidth: 430, width: "100%", justifySelf: "end" }}>
+              <h3 style={{ fontSize: 18, marginBottom: 4 }}>{authMode === "login" ? "Sign in to Returnless" : "Create your seller account"}</h3>
+              <p className="subtitle" style={{ marginBottom: 18 }}>
+                {authMode === "login" ? "Access your store dashboard, orders, and webhooks." : "Get your isolated Store ID and webhook URLs in seconds."}
+              </p>
+
               <div className="field">
-                <label>Account Role</label>
-                <select value={authRole} onChange={(e) => setAuthRole(e.target.value as "SELLER" | "ADMIN")}>
-                  <option value="SELLER">Seller (Store Owner)</option>
-                  <option value="ADMIN">Server Head (Platform Admin)</option>
-                </select>
+                <label>Email</label>
+                <input type="text" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} placeholder="seller@brand.in" />
               </div>
               <div className="field">
-                <label>Shopify Domain</label>
-                <input type="text" value={shopDomain} onChange={(e) => setShopDomain(e.target.value)} />
+                <label>Password</label>
+                <input type="password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} placeholder="Min 6 characters" />
               </div>
-            </>
-          )}
-          <button className="btn btn-primary" onClick={handleAuth}>
-            {authMode === "login" ? "Sign In" : "Create Account"}
-          </button>
-          <div style={{ marginTop: 12, textAlign: "center" }}>
-            <button className="btn btn-ghost" onClick={() => setAuthMode(authMode === "login" ? "register" : "login")}>
-              {authMode === "login" ? "Need an account? Register" : "Already have an account? Sign In"}
-            </button>
+              {authMode === "register" && (
+                <>
+                  <div className="field">
+                    <label>Account Role</label>
+                    <select value={authRole} onChange={(e) => setAuthRole(e.target.value as "SELLER" | "ADMIN")}>
+                      <option value="SELLER">Seller (Store Owner)</option>
+                      <option value="ADMIN">Server Head (Platform Admin)</option>
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label>Shopify Domain</label>
+                    <input type="text" value={shopDomain} onChange={(e) => setShopDomain(e.target.value)} />
+                  </div>
+                </>
+              )}
+              <button className="btn btn-primary" onClick={handleAuth}>
+                {authMode === "login" ? "Sign In" : "Create Account"}
+              </button>
+              <div style={{ marginTop: 12, textAlign: "center" }}>
+                <button className="btn btn-ghost" onClick={() => setAuthMode(authMode === "login" ? "register" : "login")}>
+                  {authMode === "login" ? "New seller? Create an account" : "Already have an account? Sign In"}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
         {toast && <div className="toast">{toast}</div>}
